@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+@import '../../../theme/brain-ui-shared.scss';
+
+ion-content.lavender-content.brain-game-category-content {
+  --background: transparent !important;
+  --ion-background-color: transparent !important;
+  background: transparent !important;
+  -webkit-text-size-adjust: 100%;
+}
+
+ion-content.lavender-content.brain-game-category-content::part(background) {
+  background: transparent !important;
+}
+
+.bgcat-hero-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bgcat-hero-bg__img {
+  position: absolute;
+  left: -6%;
+  top: -6%;
+  width: 112%;
+  height: 112%;
+  object-fit: cover;
+  object-position: center;
+  filter: blur(22px) saturate(1.06);
+  transform: scale(1.02);
+  -webkit-transform: scale(1.02);
+}
+
+.bgcat-hero-bg__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(248, 245, 252, 0.26) 0%,
+    rgba(244, 240, 250, 0.32) 45%,
+    rgba(240, 236, 248, 0.38) 100%
+  );
+}
+
+button.brain-game-row.bgcat-row {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  margin: 0;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.bgcat-subhead {
+  margin: 0;
+  font-size: clamp(1.05rem, 3.6vw, 1.2rem);
+  font-weight: 800;
+  color: #1a1a1a;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.bgcat-divider {
+  margin: 4px 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5c5c5c;
+  text-align: center;
+}
+
+.bgcat-hint {
+  margin: 4px 0 0;
+  padding: 0 4px;
+  color: #5c5c5c;
+  font-size: clamp(0.88rem, 3vw, 0.95rem);
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Title in row is a span — match h2 spacing from shared */
+.bgcat-row .brain-game-row__title {
+  display: block;
+}

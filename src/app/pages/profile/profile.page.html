@@ -1,0 +1,292 @@
+<ion-content class="lavender-content">
+  <div class="lavender-container">
+    
+    <app-global-header>
+      <div gh-left>
+        <div class="welcome-icon">
+          <ion-icon name="person-outline"></ion-icon>
+        </div>
+      </div>
+      <div gh-center>
+        <div class="app-header__body">
+          <h1 class="app-header__title">Patient Profile</h1>
+          <p class="app-header__subtitle">Your magical memory companion</p>
+        </div>
+      </div>
+      <div gh-right>
+        <ion-button routerLink="/settings" class="settings-btn" fill="clear" *ngIf="!isPatientMode" aria-label="Settings">
+          <ion-icon name="settings-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </app-global-header>
+    
+    
+    <div class="patient-header">
+      <div class="patient-avatar">
+        <ion-icon name="person-circle"></ion-icon>
+      </div>
+      <div class="patient-basic-info">
+        <h1 class="patient-name">{{ getPatientDisplayName() }}</h1>
+        <p class="patient-id">Patient ID: {{ patientId }}</p>
+        <div class="patient-status">
+          <span class="status-badge active">Active</span>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="cute-card patient-section">
+      <div class="card-header">
+        <div class="header-content">
+          <div class="header-icon">
+            <ion-icon name="medical-outline"></ion-icon>
+          </div>
+          <div class="header-text">
+            <h2>Patient Information</h2>
+            <p>Essential patient details</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="patient-details">
+        <div class="detail-item">
+          <div class="detail-icon">
+            <ion-icon name="person-outline"></ion-icon>
+          </div>
+          <div class="detail-content">
+            <span class="detail-label">Full Name</span>
+            <span class="detail-value">{{ getPatientDisplayName() }}</span>
+          </div>
+        </div>
+        
+        <div class="detail-item" *ngIf="patientInfo?.dateOfBirth">
+          <div class="detail-icon">
+            <ion-icon name="calendar-outline"></ion-icon>
+          </div>
+          <div class="detail-content">
+            <span class="detail-label">Birthday</span>
+            <span class="detail-value">{{ patientInfo?.dateOfBirth }}</span>
+          </div>
+        </div>
+
+        <div class="detail-item" *ngIf="getPatientAgeLabel()">
+          <div class="detail-icon">
+            <ion-icon name="time-outline"></ion-icon>
+          </div>
+          <div class="detail-content">
+            <span class="detail-label">Age</span>
+            <span class="detail-value">{{ getPatientAgeLabel() }}</span>
+          </div>
+        </div>
+        
+        <div class="detail-item" *ngIf="patientInfo?.gender">
+          <div class="detail-icon">
+            <ion-icon name="male-female-outline"></ion-icon>
+          </div>
+          <div class="detail-content">
+            <span class="detail-label">Gender</span>
+            <span class="detail-value">{{ patientInfo?.gender }}</span>
+          </div>
+        </div>
+        
+        <div class="detail-item" *ngIf="patientInfo?.username">
+          <div class="detail-icon">
+            <ion-icon name="at-outline"></ion-icon>
+          </div>
+          <div class="detail-content">
+            <span class="detail-label">Username</span>
+            <span class="detail-value">{{ patientInfo?.username }}</span>
+          </div>
+        </div>
+        
+        <div class="detail-item" *ngIf="showPatientInfoPlaceholder()">
+          <div class="detail-content">
+            <span class="detail-value" style="color: #999; font-style: italic;">Patient information will be displayed here once available.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cute-card patient-section" *ngIf="!isPatientMode">
+      <div class="card-header">
+        <div class="header-content">
+          <div class="header-icon">
+            <ion-icon name="create-outline"></ion-icon>
+          </div>
+          <div class="header-text">
+            <h2>Edit Profile</h2>
+            <p>Update patient details anytime</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="patient-details" *ngIf="!isEditingPatient">
+        <ion-button expand="block" (click)="startEditPatient()">Edit Profile</ion-button>
+      </div>
+
+      <div class="patient-details" *ngIf="isEditingPatient">
+        <ion-item>
+          <ion-label position="stacked">Display name</ion-label>
+          <ion-input [(ngModel)]="editNickname" type="text" placeholder="Shown on My Patients"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">First Name</ion-label>
+          <ion-input [(ngModel)]="editFirstName" type="text"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">Last Name</ion-label>
+          <ion-input [(ngModel)]="editLastName" type="text"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">Birthday</ion-label>
+          <ion-datetime-button datetime="editBirthdayPicker"></ion-datetime-button>
+        </ion-item>
+        <ion-modal [keepContentsMounted]="true">
+          <ng-template>
+            <ion-datetime
+              id="editBirthdayPicker"
+              presentation="date"
+              [(ngModel)]="editBirthday"
+              preferWheel="false"
+              showDefaultButtons="true">
+            </ion-datetime>
+          </ng-template>
+        </ion-modal>
+        <ion-item>
+          <ion-label position="stacked">Sex</ion-label>
+          <ion-segment class="app-segment" [(ngModel)]="editSex">
+            <ion-segment-button value="Male"><ion-label>Male</ion-label></ion-segment-button>
+            <ion-segment-button value="Female"><ion-label>Female</ion-label></ion-segment-button>
+            <ion-segment-button value="Other"><ion-label>Other</ion-label></ion-segment-button>
+          </ion-segment>
+        </ion-item>
+
+        <ion-button expand="block" (click)="saveEditedPatient()" [disabled]="isSavingPatient">
+          <ion-spinner *ngIf="isSavingPatient" name="crescent"></ion-spinner>
+          <span *ngIf="!isSavingPatient">Save</span>
+        </ion-button>
+        <ion-button expand="block" fill="outline" (click)="cancelEditPatient()" [disabled]="isSavingPatient">
+          Cancel
+        </ion-button>
+      </div>
+    </div>
+
+    
+    <div class="cute-card caregiver-section">
+      <div class="card-header">
+        <div class="header-content">
+          <div class="header-icon">
+            <ion-icon name="shield-checkmark-outline"></ion-icon>
+          </div>
+          <div class="header-text">
+            <h2>Caregiver Information</h2>
+            <p>Primary caregiver details</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="caregiver-details">
+        <div class="detail-item" *ngIf="caregiverInfo?.name">
+          <div class="detail-icon">
+            <ion-icon name="person-outline"></ion-icon>
+          </div>
+          <div class="detail-content">
+            <span class="detail-label">Full Name</span>
+            <span class="detail-value">{{ caregiverInfo?.name }}</span>
+          </div>
+        </div>
+        
+        <div class="detail-item" *ngIf="caregiverInfo?.phone">
+          <div class="detail-icon">
+            <ion-icon name="call-outline"></ion-icon>
+          </div>
+          <div class="detail-content">
+            <span class="detail-label">Phone Number</span>
+            <span class="detail-value">{{ caregiverInfo?.phone }}</span>
+          </div>
+        </div>
+        
+        <div class="detail-item" *ngIf="caregiverInfo?.email">
+          <div class="detail-icon">
+            <ion-icon name="mail-outline"></ion-icon>
+          </div>
+          <div class="detail-content">
+            <span class="detail-label">Email Address</span>
+            <span class="detail-value">{{ caregiverInfo?.email }}</span>
+          </div>
+        </div>
+        
+        <div class="detail-item" *ngIf="accountCreated">
+          <div class="detail-icon">
+            <ion-icon name="time-outline"></ion-icon>
+          </div>
+          <div class="detail-content">
+            <span class="detail-label">Account Created</span>
+            <span class="detail-value">{{ accountCreated ? (accountCreated | date:'MMM dd, yyyy') : 'Not available' }}</span>
+          </div>
+        </div>
+
+        <div class="detail-item" *ngIf="!caregiverInfo">
+          <div class="detail-content">
+            <span class="detail-value" style="color: #999; font-style: italic;">Caregiver information is unavailable. Please sign in again.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</ion-content>
+
+
+<div class="caregiver-bottom-nav" *ngIf="!isPatientMode">
+  <div class="nav-container">
+    
+    <div class="nav-item" routerLink="/home">
+      <div class="nav-icon home-icon">
+        <ion-icon name="home"></ion-icon>
+      </div>
+      <span class="nav-label">Home</span>
+    </div>
+    
+    <div class="nav-item" routerLink="/progress">
+      <div class="nav-icon progress-icon">
+        <ion-icon name="trending-up-outline"></ion-icon>
+      </div>
+      <span class="nav-label">Progress</span>
+    </div>
+    
+    <div class="nav-item caregiver-mode" (click)="onPatientModeToggle()">
+      <div class="nav-icon caregiver-icon">
+        <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'"></ion-icon>
+      </div>
+      <span class="nav-label">Caregiver</span>
+    </div>
+    
+    <div class="nav-item active" routerLink="/profile">
+      <div class="nav-icon">
+        <ion-icon name="person-outline"></ion-icon>
+      </div>
+      <span class="nav-label">Profile</span>
+    </div>
+
+    <div class="nav-item" routerLink="/patients-dashboard">
+      <div class="nav-icon">
+        <ion-icon name="people-outline"></ion-icon>
+      </div>
+      <span class="nav-label">Patients</span>
+    </div>
+
+  </div>
+</div>
+
+
+<div class="patient-bottom-nav" *ngIf="isPatientMode">
+  <div class="nav-container">
+    <div class="nav-item caregiver-mode" (click)="onPatientModeToggle()">
+      <div class="nav-icon caregiver-icon">
+        <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'"></ion-icon>
+      </div>
+      <span class="nav-label">Caregiver</span>
+    </div>
+  </div>
+</div>
